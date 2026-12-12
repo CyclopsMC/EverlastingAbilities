@@ -7,53 +7,51 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import org.cyclops.everlastingabilities.EverlastingAbilitiesInstance;
 import org.cyclops.everlastingabilities.api.AbilityTypes;
 import org.cyclops.everlastingabilities.api.IAbilityType;
 
-import java.util.Collection;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 
 /**
  * An argument type for an ability.
  * @author rubensworks
  */
-public class ArgumentTypeAbility implements ArgumentType<ArgumentTypeAbility.Input> {
+public class ArgumentTypeAbility implements SerializableArgument<ArgumentTypeAbility.Input> {
 
-    private final CommandBuildContext context;
+    public static final ArgumentTypeAbility INSTANCE = new ArgumentTypeAbility();
+    public static final SerializableArgument.Type<ArgumentTypeAbility> TYPE = SerializableArgument.singletonType(INSTANCE);
 
-    public ArgumentTypeAbility(CommandBuildContext context) {
-        this.context = context;
+    private ArgumentTypeAbility() {
+    }
+
+    public static ArgumentType<Input> ability() {
+        return INSTANCE.toBrigadier();
     }
 
     @Override
-    public ArgumentTypeAbility.Input parse(StringReader reader) throws CommandSyntaxException {
+    public ArgumentTypeAbility.Input parse(StringReader reader, ParseContext context) throws CommandSyntaxException {
         Identifier id = Identifier.read(reader);
-        Optional<Holder.Reference<IAbilityType>> abilityOptional = EverlastingAbilitiesInstance.MOD.getAbilityHelpers().getRegistryLookup(this.context).get(ResourceKey.create(AbilityTypes.REGISTRY_KEY, id));
-        if (abilityOptional.isEmpty()) {
-            throw new SimpleCommandExceptionType(Component.translatable("chat.everlastingabilities.command.invalidAbility", id)).create();
-        }
-        return new ArgumentTypeAbility.Input(abilityOptional.get());
+        return context.holderGetters()
+                .get(ResourceKey.create(AbilityTypes.REGISTRY_KEY, id))
+                .map(Input::new)
+                .orElseThrow(() -> new SimpleCommandExceptionType(Component.translatable("chat.everlastingabilities.command.invalidAbility", id.toString())).create());
     }
 
     @Override
-    public Collection<String> getExamples() {
-        return EverlastingAbilitiesInstance.MOD.getAbilityHelpers().getRegistryLookup(this.context).listElementIds()
-                .map(k -> k.identifier().toString())
-                .collect(Collectors.toList());
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return context.getSource().suggestRegistryElements(context, AbilityTypes.REGISTRY_KEY, SuggestionContext.ElementSuggestionType.ELEMENTS, builder);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(getExamples(), builder);
+    public SerializableArgument.Type<ArgumentTypeAbility> type() {
+        return TYPE;
     }
 
     public static record Input(Holder<IAbilityType> abilityType) {}
