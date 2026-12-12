@@ -25,7 +25,7 @@ public class ItemAbilityTotemConfig<M extends IModBase> extends ItemConfigCommon
     @ConfigurablePropertyCommon(category = "core", comment = "This many totems combined in a crafting grid produces a new random totem (0 to disable)")
     public static int totemCraftingCount = 3;
 
-    @ConfigurablePropertyCommon(category = "core", comment = "When combining totems, percentage chance of getting one higher rarity than normal.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "core", comment = "When combining totems, percentage chance of getting one higher rarity than normal.", configLocation = ModConfigLocation.SYNCED)
     public static int totemCraftingRarityIncreasePercent = 15;
 
     public ItemAbilityTotemConfig(M mod, BiFunction<ItemConfigCommon<M>, Item.Properties, ? extends Item> elementConstructor) {

@@ -30,7 +30,7 @@ import java.util.Optional;
  */
 public class ItemAbilityTotemConfigFabric extends ItemAbilityTotemConfig<EverlastingAbilitiesFabric> {
 
-    @ConfigurablePropertyCommon(category = "core", comment = "The loot tables in which totems should be spawned.", configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "core", comment = "The loot tables in which totems should be spawned.", configLocation = ModConfigLocation.SYNCED)
     public static List<String> lootTables = Lists.newArrayList(
             BuiltInLootTables.SPAWN_BONUS_CHEST.identifier().toString(),
             BuiltInLootTables.VILLAGE_TOOLSMITH.identifier().toString(),
